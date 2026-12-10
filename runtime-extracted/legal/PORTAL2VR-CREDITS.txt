@@ -1,0 +1,10 @@
+SOURCEVRPORT PORTAL 2 RUNTIME CREDITS
+====================================
+
+PortalGun HD Remake (P2 Version): Matsilagi, Greenyred, Oleh Ivanov, and
+Tessa Kitty. Special thanks in the upstream release: Rhubarb & Rhubarb.
+
+Source: https://gamebanana.com/mods/296896 (Vanilla, No Hands; file 595304)
+
+Portal 2 and Source are properties of Valve Corporation. This project is not
+affiliated with or endorsed by Valve.

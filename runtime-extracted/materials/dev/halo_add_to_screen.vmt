@@ -1,0 +1,34 @@
+// SDK-W14 / U9 -- the glow composite, flat/mono variant, and the STEREO
+// FALLBACK when the VR variant does not resolve. It must therefore be the same
+// shader as its twin -- read dev/halo_add_to_vr_buffer.vmt for the full W18 root
+// cause and the availability evidence.
+//
+// In one line: the composite is stencil-masked to the pixels OUTSIDE the glow
+// silhouettes, and those are exactly the pixels a 1:1 blit of the glow buffer
+// reads as black, so the `UnlitGeneric` this file used to be could only ever add
+// zero. `haloaddoutline` is the 2-texel dilate that pushes the silhouette out
+// past the stencil; the band that survives IS the halo. Verified present as
+// shaders/fxc/haloaddoutline_ps20{,b}.vcs in retail hl2_misc_dir.vpk.
+//
+// From HL2VR's own hl2vrmod/hlvr/materials/dev/halo_add_to_screen.vmt, with its
+// unused "$texture1/2/3" dropped for the reason given in the stereo twin.
+//
+// $basetexture is `_rt_FullFrameFB`, as theirs is -- NOT the `_rt_SmallFB1` this
+// file used to name. This port's RenderGlowModels writes the FULL-FRAME buffer
+// in the mono case (glow_outline_effect.cpp:520-525) and never fills _rt_SmallFB1
+// at all, because the downsample+blur pair that would have filled it does not
+// exist here. glow_outline_effect.cpp:815-838 re-binds $basetexture to the live
+// ITexture* each frame anyway, and screenspace_general takes its pixel size off
+// the BOUND texture at draw time (DYNAMIC_STATE, c4 = 1/w, 1/h), so the dilate
+// follows the rebind either way -- but the DECLARED name should be the one that
+// is actually correct.
+"screenspace_general"
+{
+	"$PIXSHADER"                  "haloaddoutline_ps20"
+
+	"$ALPHA_BLEND_COLOR_OVERLAY"  "1"
+	"$basetexture"                "_rt_FullFrameFB"
+	"$ignorez"                    "1"
+	"$linearread_basetexture"     "1"
+	"$linearwrite"                "1"
+}

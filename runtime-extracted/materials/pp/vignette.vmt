@@ -1,0 +1,26 @@
+// SDK-W14 / U4 -- the comfort vignette material.
+//
+// AUTHORED BY THIS PORT, not transplanted. HL2VR ships no .vmt at all: `find
+// /Users/samuelscheffler/HL2VR_SDK -name "*.vmt"` returns exactly one file, an
+// ep2 glass refract, and this is not it. The shader (Post_Vignette.cpp) and
+// both .fxc ARE theirs; the two-key material that binds them is a content task
+// this wave owns.
+//
+// CVRViewRender::InitVignetteMaterial does FindMaterial("pp/vignette") at Init
+// time -- material creation cannot happen during rendering -- and
+// PerformVignetteOverlay drives $vinnerradius/$vouterradius from
+// vr_vignette_inner_radius / vr_vignette_outer_radius every frame, so the
+// values below are only the pre-first-frame state. $vopacity is likewise
+// driven, from the FInterpTo walk/vehicle/stand state machine.
+//
+// NO BASETEXTURE, and that is load-bearing: post_vignette_ps20b returns
+// float4(0,0,0,a) where a is a radially symmetric smoothstep on iTexCoord. It
+// is therefore IMMUNE to the Y-flip class of defect this program has had three
+// times -- which also means the vignette can never be used to verify the flip.
+// Use vr_eye_test_pattern's red-top check (exec-W14 §5.1).
+"Post_Vignette"
+{
+	"$vopacity"      "0.0"
+	"$vinnerradius"  "0.4"
+	"$vouterradius"  "0.7"
+}

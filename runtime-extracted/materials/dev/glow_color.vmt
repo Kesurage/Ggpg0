@@ -1,0 +1,33 @@
+// W18 -- the glow OVERRIDE material: what every glow object is actually drawn
+// with, in both the stencil pass and the glow-model pass.
+//
+// From HL2VR's own hl2vrmod/hlvr/materials/dev/glow_color.vmt, verbatim. It is
+// not in stock HL2 -- `materials/dev/glow_color.vmt` is absent from every retail
+// VPK directory tree (checked hl2_misc, hl2_pak, hl2_textures on 2026-08-02) --
+// and until tonight it existed on this device only as a loose hand-pushed file
+// under hl2/materials/dev. This copy makes the highlight chain REPO-OWNED, so a
+// wiped or re-staged content dir cannot silently take `dev/glow_color` back to
+// the error material, which VRGlow_MaterialUsable would (correctly) answer by
+// refusing the entire pass for the session.
+//
+// $basetexture "white" is the engine's procedural 1x1 white, not a .vtf, so this
+// material has no art dependency at all. The COLOUR comes from
+// render->SetColorModulation + render->SetBlend, driven per glow object out of
+// CGlowObjectManager (glow_outline_effect.cpp:579-581).
+//
+// $ignorez is load-bearing on this port. _rt_one_eye_quarter_size_1_VR is created
+// MATERIAL_RT_DEPTH_SEPARATE (tne_RenderTargets.cpp:126), i.e. with its own depth
+// buffer, and RenderGlowModels clears COLOUR ONLY (ClearBuffers(true,false,false)).
+// A depth-tested draw would be testing against last frame's stale glow depths and
+// would start rejecting fragments after the first frame. Ignoring Z removes the
+// question.
+//
+// $linearwrite pairs with $linearread_basetexture on the two halo composites:
+// raw in, raw out, no sRGB round trip between the buffer and the frame.
+UnlitGeneric
+{
+	$basetexture white
+	$ignorez 1
+	$model 1
+	$linearwrite 1
+}

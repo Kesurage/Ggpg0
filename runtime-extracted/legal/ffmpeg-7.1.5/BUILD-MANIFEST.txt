@@ -1,0 +1,19 @@
+FFmpeg version: 7.1.5
+Official source: https://ffmpeg.org/releases/ffmpeg-7.1.5.tar.xz
+Source SHA-256: de668509caf9e35e3cd162473441fdb29538c6d96ed080292b3cf9e6fc5d558f
+Target: Android API 29, AArch64/armv8-a
+License posture: LGPL; GPL=0, VERSION3=0, NONFREE=0
+Enabled demuxer: bink
+Enabled decoders: bink, binkaudio_dct, binkaudio_rdft
+Enabled protocol: file
+Link posture: shared, PIC, unversioned SONAMEs, max-page-size=16384
+NDK source.properties:
+  Pkg.Desc = Android NDK
+  Pkg.Revision = 27.2.12479018
+  Pkg.BaseRevision = 27.2.12479018
+  Pkg.ReleaseName = r27c
+Compiler:
+  Android (12470979, +pgo, -bolt, +lto, -mlgo, based on r522817c) clang version 18.0.3 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)
+  Target: aarch64-unknown-linux-android29
+  Thread model: posix
+  InstalledDir: /Users/samuelscheffler/Library/Android/sdk/ndk/27.2.12479018/toolchains/llvm/prebuilt/darwin-x86_64/bin

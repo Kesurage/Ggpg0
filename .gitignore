@@ -1,0 +1,29 @@
+# Build outputs / local state
+.gradle/
+build/
+local.properties
+*.iml
+.idea/
+
+# APK tooling round-trips
+*.apk
+*.ap_
+# Keep decompiled apktool tree out unless intentionally staged:
+Portal_2_Android_v0.1.9_src/
+# jadx scratch
+jadx-out/
+
+# Keystores — never commit signing material
+*.keystore
+*.jks
+!debug.keystore
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*~
+
+# Oversized runtime shader cache — GitHub blob limit is 100 MB.
+# Present inside app/src/main/assets/runtime.zip (SHA-256 pinned); restore locally with:
+#   unzip -o app/src/main/assets/runtime.zip 'shaders/fxc/skin_ps20b.vcs' -d runtime-extracted
+runtime-extracted/shaders/fxc/skin_ps20b.vcs

@@ -1,0 +1,93 @@
+// SDK-W14 / U9 -- the glow composite, STEREO variant.
+//
+// W18 ROOT CAUSE. THIS MATERIAL MUST *DILATE*. A PLAIN ADDITIVE BLIT HERE DRAWS
+// NOTHING -- NOT "SOMETHING FAINT", NOTHING -- WHICH IS WHY THE OUTLINE HAS
+// NEVER ONCE BEEN SEEN ON THIS PORT.
+//
+// Until W18 this file was `UnlitGeneric` + `$additive 1`: a straight 1:1 add of
+// the glow buffer over the frame. Follow the geometry.
+//
+//   1. ApplyEntityGlowEffects stencils the glow objects into the EYE's stencil
+//      buffer (ref 1/2, glow_outline_effect.cpp:621-696).
+//   2. RenderGlowModels clears the glow buffer to BLACK and draws the same
+//      objects into it as flat silhouettes. Nothing is drawn outside a
+//      silhouette, so every texel outside one is (0,0,0).
+//   3. The composite draws with stencil ref 0, compare EQUAL (:851-860): it may
+//      write ONLY where no glow object was stencilled -- i.e. only OUTSIDE the
+//      silhouettes.
+//
+// A 1:1 blit therefore samples black at every pixel it is permitted to write,
+// and adds zero. The pass ran, the buffer filled, the quad drew, and the result
+// was necessarily invisible. There was never anything to see. That is also why
+// W17-FIX4 could remove the checkerboard and still get no outline: it repaired
+// the material REFERENCE, not the material.
+//
+// Valve's original closes the gap with a downsample + gaussian blur between (2)
+// and (3), which spreads the silhouette past the stencil. THIS PORT DOES NOT RUN
+// THAT BLUR (glow_outline_effect.cpp:802-806 says so) and HL2VR does not either,
+// because neither needs to -- the spreading is done HERE, by `haloaddoutline`:
+//
+//     materialsystem/stdshaders/haloaddoutline_ps2x.fxc
+//     float2 vOffset = 2.0f * g_vPixelSize.xy;
+//     result = max( 4 taps at +-vOffset );      // <-- a 2-TEXEL DILATE
+//     result.a = max( r, g, b );                // for one/invSrcAlpha
+//
+// That max-of-four-diagonal-taps IS the outline. It pushes the silhouette two
+// texels outward into the band the stencil lets us draw, and the band that
+// survives is the halo.
+//
+// THIS IS NOT AUTHORED. It is HL2VR's own file, byte-for-byte in its key/value
+// section, from hl2vrmod/hlvr/materials/dev/halo_add_to_VR_Buffer.vmt. The
+// earlier header here claimed "the SDK ships no .vmt at all" -- true of the
+// SOURCE DROP at ~/HL2VR_SDK, false of the shipped MOD, which carries this
+// material, its flat twin, dev/glow_color and dev/copy_vr_to_fb. Those four are
+// already staged loose on the device under hl2/materials/dev. They were never
+// reached, because EXTRAS_VPK_PATH (vr_overlay) is added to the GAME path
+// BEFORE the gameinfo search paths (public/filesystem_init.cpp:584-597, then
+// :599+), so THIS FILE SHADOWED THE CORRECT ONE SITTING ONE DIRECTORY OVER.
+//
+// AVAILABILITY, MEASURED NOT ASSUMED. W17-FIX2d asserted this shader "is NOT in
+// this build's compiled set" and built a whole refusal gate on that premise.
+// The premise was wrong. Read out of the VPK directory tree on 2026-08-02:
+//     hl2_misc_dir.vpk  shaders/fxc/haloaddoutline_ps20.vcs    368 bytes
+//     hl2_misc_dir.vpk  shaders/fxc/haloaddoutline_ps20b.vcs   367 bytes
+//     hl2_misc_dir.vpk  shaders/fxc/screenspaceeffect_vs20.vcs 520 bytes
+// Both halo variants are single-combo (fxctmp9/haloaddoutline_ps20b.inc:
+// GetIndex() returns 0), so there is no combo skew against this tree's newer
+// .inc. screenspace_general_dx9 is compiled into libstdshader_dx9.so, which the
+// device loads at boot. And the `$PIXSHADER` -> SetPixelShader(name) ->
+// shaders/fxc/<name>.vcs path already works here: Post_Vignette.cpp:66 is the
+// same call and pp/vignette.vmt is the port's own comfort vignette. The name is
+// written `_ps20`; screenspace_general.cpp:214-224 appends the 'b' itself when
+// the hardware reports ps2b.
+//
+// ONE DELIBERATE DEVIATION from the mod's file: its "$texture1/2/3"
+// (dev/glow_red, dev/glow_white, dev/glow_blue) are DROPPED. haloaddoutline
+// declares TexRed/TexGreen/TexBlue at s1-s3 and never samples them, so fxc dead-
+// stripped them -- the compiled shader is 367 bytes and touches s0 only.
+// Keeping them would bind three .vtf this port does not own, and
+// VRGlow_MaterialUsable (glow_outline_effect.cpp:181-195) walks EVERY texture
+// param and refuses the whole pass if any one is the error texture. Three
+// unused samplers are three ways to lose the outline again.
+//
+// $ALPHA_BLEND_COLOR_OVERLAY is one/invSrcAlpha -- screenspace_general.cpp:199
+// calls it "L4D-style halos" in so many words, and it is the blend the shader's
+// alpha channel was written for. $linearread_basetexture + $linearwrite make
+// this a raw passthrough, matching dev/glow_color's own $linearwrite so the
+// colour written into the buffer is the colour composited back out.
+//
+// FILE NAME IS LOWERCASE ON PURPOSE. CBaseFileSystem::FixUpPath lowercases every
+// relative path before the open, so a capital in the FILENAME is a material the
+// engine can never find; the NAME in the C++ may stay mixed-case because
+// FindMaterial lowercases it on the way in. stage_assets.sh hard-fails an
+// uppercase .vmt for this reason.
+"screenspace_general"
+{
+	"$PIXSHADER"                  "haloaddoutline_ps20"
+
+	"$ALPHA_BLEND_COLOR_OVERLAY"  "1"
+	"$basetexture"                "_rt_one_eye_quarter_size_1_VR"
+	"$ignorez"                    "1"
+	"$linearread_basetexture"     "1"
+	"$linearwrite"                "1"
+}

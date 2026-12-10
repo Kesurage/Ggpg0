@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <public type="drawable" name="dialog_frame" id="0x7f010000" />
+    <public type="drawable" name="ic_launcher" id="0x7f010001" />
+    <public type="string" name="androidx_startup" id="0x7f020000" />
+    <public type="string" name="app_name" id="0x7f020001" />
+    <public type="style" name="Accent" id="0x7f030000" />
+    <public type="style" name="Accent.HalfLife" id="0x7f030001" />
+    <public type="style" name="Accent.Portal" id="0x7f030002" />
+    <public type="style" name="AppTheme" id="0x7f030003" />
+    <public type="style" name="AppTheme.Dialog" id="0x7f030004" />
+    <public type="style" name="DialogButton" id="0x7f030005" />
+    <public type="style" name="DialogTitle" id="0x7f030006" />
+    <public type="style" name="GameTheme" id="0x7f030007" />
+    <public type="xml" name="data_extraction_rules" id="0x7f040000" />
+</resources>
