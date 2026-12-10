@@ -44,6 +44,10 @@
     <style name="GameTheme" parent="@style/AppTheme">
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowActionModeOverlay">true</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">never</item>
+        <!-- Fullscreen/notch fix: 'never' letterboxed the window away from the
+             display cutout, leaving a black strip over the notch area. 'shortEdges'
+             lets the window extend into the cutout region; SDL's sticky-immersive
+             mode (setSystemUiVisibility 5894) keeps system bars hidden. -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 </resources>

@@ -1,6 +1,6 @@
-# Build outputs / local state
+# Build outputs / local state (root build/ only — docs/build/ is tracked)
 .gradle/
-build/
+/build/
 local.properties
 *.iml
 .idea/
