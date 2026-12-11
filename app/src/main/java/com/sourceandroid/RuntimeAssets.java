@@ -161,7 +161,7 @@ final class RuntimeAssets {
             Files.copy(file4.toPath(), file3.toPath(), new CopyOption[0]);
         }
         SharedPreferences sharedPreferences = context.getSharedPreferences("settings", 0);
-        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9-fs8 code=18\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", false) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
+        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9-fs9 code=19\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", false) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
         if (gameContentProfile == GameContentProfile.PORTAL2) {
             str = "vr_portal2_light_flicker " + (sharedPreferences.getBoolean("reduce_light_flicker", true) ? "0.05" : "1") + StringUtils.LF;
         } else {
@@ -184,8 +184,9 @@ final class RuntimeAssets {
         + "cl_showfps 2\n"           // fs6: FPS counter in corner
         // fs7: REMOVED mat_filterlightmaps/trilinear/forceaniso — lightmap-atlas
         // bleed on the GLES port (lighting seams); fs1-confirmed-good never set them.
-        + "mat_hdr_level 0\n"                 // fs7: pin LDR (no HDR fb on this port)
-        + "mat_dynamic_tonemapping 0\n"        // fs7: no brightness pumping
+        // fs9: REMOVED mat_hdr_level 0 / mat_dynamic_tonemapping 0 — the "pin LDR"
+        // theory was wrong: engine default is mat_hdr_level 2 (HDR float lightmaps,
+        // RGBA16161616F pages). Pinning LDR downgraded pages to 8-bit RGBA8888 -> banding.
         + "mat_bloom_scalefactor_scalar 0.6\n" // fs7: P2ASW bloom tuning (portal bloom too hot)
         + "mat_reducefillrate 1\n"             // fs7: cheaper fill on Mali-G57
         + "r_shadowrendertotexture 0\n"        // fs7: drop per-light shadow RTT pass
