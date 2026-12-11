@@ -161,30 +161,34 @@ final class RuntimeAssets {
             Files.copy(file4.toPath(), file3.toPath(), new CopyOption[0]);
         }
         SharedPreferences sharedPreferences = context.getSharedPreferences("settings", 0);
-        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9-fs6 code=16\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", false) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
+        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9-fs7 code=17\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", false) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
         if (gameContentProfile == GameContentProfile.PORTAL2) {
             str = "vr_portal2_light_flicker " + (sharedPreferences.getBoolean("reduce_light_flicker", true) ? "0.05" : "1") + StringUtils.LF;
         } else {
             str = "";
         }
-        Storage.atomicText(new File(fileUser, "cfg/android_settings.cfg"), sbAppend.append(str).append("mat_queue_mode 0\n"      // Mali queue-2 corruption fix
-        + "mat_vsync 1\n"             // flicker fix
-        + "mat_antialias 0\n"
-        + "mat_autosave_glshaders 1\n" // persist compiled GL shaders
-        + "mat_autoload_glshaders 1\n" // reload them next launch
-        + "snd_mix_async 1\n"
-        + "mod_load_mesh_async 1\n"
-        + "mod_load_vcollide_async 1\n"
-        + "mod_load_anims_async 1\n"
-        + "r_threaded_client_shadow_manager 1\n" // fs6: client threading back (queue_mode stays 0)
+        Storage.atomicText(new File(fileUser, "cfg/android_settings.cfg"), sbAppend.append(str).append("mat_queue_mode 0\n"      // Mali queue-2 corruption fix (fs1)
+        + "mat_vsync 1\n"             // flicker fix (fs1)
+        + "mat_antialias 0\n"         // (fs1)
+        + "mat_autosave_glshaders 1\n" // persist compiled GL shaders (fs4)
+        + "mat_autoload_glshaders 1\n" // reload them next launch (fs4)
+        + "snd_mix_async 1\n"          // (fs4)
+        + "mod_load_mesh_async 1\n"    // (fs4)
+        + "mod_load_vcollide_async 1\n"// (fs4)
+        + "mod_load_anims_async 1\n"    // (fs4)
+        + "r_threaded_client_shadow_manager 1\n" // fs6: client threading (queue stays 0)
         + "r_threaded_particles 1\n"             // fs6
         + "r_threaded_renderables 1\n"           // fs6
-        + "mat_trilinear 1\n"        // fs6: no mip-seam banding
-        + "mat_forceaniso 2\n"       // fs6: 2x AF
-        + "mat_filterlightmaps 1\n" // fs6: smooth lightmaps
-        + "mat_picmip 0\n"           // fs6: full-res textures
-        + "mat_mipmaptextures 1\n"   // fs6: mipmaps on
-        + "cl_showfps 2\n"            // fs6: FPS counter in corner
+        + "mat_picmip 0\n"           // full-res textures
+        + "mat_mipmaptextures 1\n"   // mipmaps on
+        + "cl_showfps 2\n"           // fs6: FPS counter in corner
+        // fs7: REMOVED mat_filterlightmaps/trilinear/forceaniso — lightmap-atlas
+        // bleed on the GLES port (lighting seams); fs1-confirmed-good never set them.
+        + "mat_hdr_level 0\n"                 // fs7: pin LDR (no HDR fb on this port)
+        + "mat_dynamic_tonemapping 0\n"        // fs7: no brightness pumping
+        + "mat_bloom_scalefactor_scalar 0.6\n" // fs7: P2ASW bloom tuning (portal bloom too hot)
+        + "mat_reducefillrate 1\n"             // fs7: cheaper fill on Mali-G57
+        + "r_shadowrendertotexture 0\n"        // fs7: drop per-light shadow RTT pass
         ).toString();; // fs5: no vr_mainmenu lines - dead convar, sourcevr.so not shipped
     }
 
