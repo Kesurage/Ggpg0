@@ -161,24 +161,23 @@ final class RuntimeAssets {
             Files.copy(file4.toPath(), file3.toPath(), new CopyOption[0]);
         }
         SharedPreferences sharedPreferences = context.getSharedPreferences("settings", 0);
-        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9 code=10\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", true) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
+        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9-fs3 code=13\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", false) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
         if (gameContentProfile == GameContentProfile.PORTAL2) {
             str = "vr_portal2_light_flicker " + (sharedPreferences.getBoolean("reduce_light_flicker", true) ? "0.05" : "1") + StringUtils.LF;
         } else {
             str = "";
         }
-        Storage.atomicText(new File(fileUser, "cfg/android_settings.cfg"), sbAppend.append(str).append("mat_queue_mode 2\n"          // threaded material system (Android allows 0 or 2)
-        + "mat_vsync 0\n"             // vsync off: lower input latency, fewer frame drops
+        Storage.atomicText(new File(fileUser, "cfg/android_settings.cfg"), sbAppend.append(str).append("mat_queue_mode 0\n"          // fs3: revert fs2 queue-2 (Mali corruption; MTR demotion = 2s stalls)
+        + "mat_vsync 1\n"             // fs3: restore vsync (fs2 off tore/flickered on this panel)
         + "mat_antialias 0\n"
-        + "mat_autosave_glshaders 1\n" // persist compiled GL shaders -> no recompile stutter
-        + "mat_autoload_glshaders 1\n"
-        + "r_threaded_client_shadow_manager 1\n"
-        + "r_threaded_particles 1\n"
-        + "r_threaded_renderables 1\n"
-        + "snd_mix_async 1\n"
-        + "mod_load_mesh_async 1\n"    // async model loading -> smoother map loads
+        + "mat_autosave_glshaders 1\n" // keep from fs2: persist compiled GL shaders
+        + "mat_autoload_glshaders 1\n" // keep from fs2: reload them -> no recompile stutter
+        + "snd_mix_async 1\n"          // keep from fs2: async sound mixing
+        + "mod_load_mesh_async 1\n"    // keep from fs2: async model loading -> smoother level loads
         + "mod_load_vcollide_async 1\n"
-        + "mod_launch_anims_async placeholder\n").toString());
+        + "mod_load_anims_async 1\n"   // (fixes an fs2 mirror bug: was a bogus placeholder line)
+        + "vr_mainmenu 1\n"            // fs3: SourceVR menu system ON (the fs2 menu was off+levelless)
+        + "vr_mainmenu_backdrop sp_a1_intro1\n").toString());
     }
 
     static void prepare(Context context) throws NoSuchAlgorithmException, IOException {
