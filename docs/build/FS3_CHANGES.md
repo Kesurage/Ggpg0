@@ -1,3 +1,10 @@
+> **⚠️ RETRACTED — v0.1.9-fs3 shipped invalid bytecode (a `const` between
+> `invoke` and its `move-result`) that crashes the launcher before the
+> engine starts, plus 46 malformed placeholder VTFs. Do not build from
+> `patch_fs3.py`. Use [FS4_CHANGES.md](FS4_CHANGES.md) /
+> `scripts/patch_fs4.py`; fs4 implements everything this document
+> intended. Kept for the record.**
+
 # fs3 — v0.1.9-fs3 changes (menu fixed, flicker/black-spot fixes)
 
 Basis: the engine.log captured on-device (Infinix X6882 / Hot 50 4G, Mali-G57

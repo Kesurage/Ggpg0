@@ -1402,7 +1402,7 @@ public final class LauncherActivity extends Activity {
         checkBoxCheck2.setChecked(sharedPreferences.getBoolean("invert", false));
         linearLayout.addView(checkBoxCheck2);
         final CheckBox checkBoxCheck3 = this.skin.check("Auto-Exposure Correction");
-        checkBoxCheck3.setChecked(sharedPreferences./* fs3: this checkbox now defaults to OFF - the device exposes GL_EXT_occlusion_query_boolean and this engine's own convar help says the exposure loop "will hunt" (pulsing brightness) in that case; smali default flipped in patch_fs3.py */ getBoolean("autoexposure", true));
+        checkBoxCheck3.setChecked(sharedPreferences./* fs4: this checkbox now defaults to OFF (replaces the fs3 annotation). Same change, but the fs3 smali build placed a const between invoke and move-result (invalid bytecode; ART VerifyError -> launcher crash before engine start). The fs4 build fixes the ordering; see docs/build/FS4_CHANGES.md */ getBoolean("autoexposure", true));
         linearLayout.addView(checkBoxCheck3);
         final CheckBox checkBoxCheck4 = this.skin.check("Reduce Light Flicker");
         checkBoxCheck4.setChecked(sharedPreferences.getBoolean("reduce_light_flicker", true));
