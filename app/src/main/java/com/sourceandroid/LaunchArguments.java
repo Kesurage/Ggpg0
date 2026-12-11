@@ -123,11 +123,13 @@ final class LaunchArguments {
         To view partially-correct add '--show-bad-code' argument
     */
     /*
-     * fs2: menu-boot change. The original fallthrough appended
-     * '+map <defaultMap>' for EVERY action that wasn't map/workshop/load/connect,
-     * including null/'new'/'continue' -- so the game never showed its main menu.
-     * Now only 'host' (co-op listen server) still injects a map; everything else
-     * boots to the Portal 2 main menu, where Continue / New Game / Load live.
+     * fs5: fs1 behavior restored. The fs2 'menu-boot' experiment removed the
+     * '+map' default for non-host actions, expecting an in-engine main menu;
+     * this engine family ships no sourcevr.so and has NO in-engine menu
+     * (sibling log: 'Can't find module - sourcevr.so'), so a bare boot just
+     * rendered black. Play continues to load the latest save (remapped to
+     * +load in LauncherActivity); 'new' boots chapter 1; host injects
+     * mp_coop_start. See docs/build/FS5_CHANGES.md.
      */
     static java.lang.String defaultMap(com.sourceandroid.GameContentProfile r5, java.lang.String r6) {
         /*
