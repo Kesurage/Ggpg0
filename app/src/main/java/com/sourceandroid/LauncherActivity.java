@@ -1402,7 +1402,7 @@ public final class LauncherActivity extends Activity {
         checkBoxCheck2.setChecked(sharedPreferences.getBoolean("invert", false));
         linearLayout.addView(checkBoxCheck2);
         final CheckBox checkBoxCheck3 = this.skin.check("Auto-Exposure Correction");
-        checkBoxCheck3.setChecked(sharedPreferences./* fs4: this checkbox now defaults to OFF (replaces the fs3 annotation). Same change, but the fs3 smali build placed a const between invoke and move-result (invalid bytecode; ART VerifyError -> launcher crash before engine start). The fs4 build fixes the ordering; see docs/build/FS4_CHANGES.md */ getBoolean("autoexposure", true));
+        checkBoxCheck3.setChecked(sharedPreferences./* fs5: defaults OFF, same change as fs4 (adjacency-valid ordering; the fs3 smali build had placed a const between invoke and move-result -> VerifyError crash). Mali boolean occlusion queries make the exposure loop hunt; see docs/build/FS5_CHANGES.md */ getBoolean("autoexposure", true));
         linearLayout.addView(checkBoxCheck3);
         final CheckBox checkBoxCheck4 = this.skin.check("Reduce Light Flicker");
         checkBoxCheck4.setChecked(sharedPreferences.getBoolean("reduce_light_flicker", true));
