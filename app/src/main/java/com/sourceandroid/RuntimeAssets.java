@@ -161,22 +161,31 @@ final class RuntimeAssets {
             Files.copy(file4.toPath(), file3.toPath(), new CopyOption[0]);
         }
         SharedPreferences sharedPreferences = context.getSharedPreferences("settings", 0);
-        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9-fs5 code=15\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", false) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
+        StringBuilder sbAppend = new StringBuilder("// Generated from the SourceAndroid launcher settings.\necho SOURCE_ANDROID_APK flavor=portal2 version=0.1.9-fs6 code=16\n+jlook\nfps_max ").append(sharedPreferences.getInt("fps", 60)).append("\ntouch_enable ").append(sharedPreferences.getBoolean("touch", true) ? 1 : 0).append("\ntouch_sensitivity ").append(sharedPreferences.getInt("sensitivity", 30) / 10.0f).append("\ntouch_pitch ").append(sharedPreferences.getBoolean("invert", false) ? -90 : 90).append("\np2_android_autoexposure ").append(sharedPreferences.getBoolean("autoexposure", false) ? 1 : 0).append("\np2_android_brightness ").append(Math.max(75, Math.min(175, sharedPreferences.getInt("brightness", 100))) / 100.0f).append(StringUtils.LF);
         if (gameContentProfile == GameContentProfile.PORTAL2) {
             str = "vr_portal2_light_flicker " + (sharedPreferences.getBoolean("reduce_light_flicker", true) ? "0.05" : "1") + StringUtils.LF;
         } else {
             str = "";
         }
-        Storage.atomicText(new File(fileUser, "cfg/android_settings.cfg"), sbAppend.append(str).append("mat_queue_mode 0\n"      // fs5 (fs4 set): Mali black-spot fix (queue-2 corrupted materials)
-        + "mat_vsync 1\n"             // fs5 (fs4 set): panel flicker fix (fs2 had off)
+        Storage.atomicText(new File(fileUser, "cfg/android_settings.cfg"), sbAppend.append(str).append("mat_queue_mode 0\n"      // Mali queue-2 corruption fix
+        + "mat_vsync 1\n"             // flicker fix
         + "mat_antialias 0\n"
-        + "mat_autosave_glshaders 1\n" // keep: persist compiled GL shaders
-        + "mat_autoload_glshaders 1\n" // keep: reload them -> no recompile stutter
-        + "snd_mix_async 1\n"          // keep: async sound mixing
-        + "mod_load_mesh_async 1\n"    // keep: async model loads
+        + "mat_autosave_glshaders 1\n" // persist compiled GL shaders
+        + "mat_autoload_glshaders 1\n" // reload them next launch
+        + "snd_mix_async 1\n"
+        + "mod_load_mesh_async 1\n"
         + "mod_load_vcollide_async 1\n"
-        + "mod_load_anims_async 1\n"   // fs2 mirror bug fixed (was a placeholder line)
-        ).toString()); // fs5: no vr_mainmenu lines - dead convar, sourcevr.so not shipped
+        + "mod_load_anims_async 1\n"
+        + "r_threaded_client_shadow_manager 1\n" // fs6: client threading back (queue_mode stays 0)
+        + "r_threaded_particles 1\n"             // fs6
+        + "r_threaded_renderables 1\n"           // fs6
+        + "mat_trilinear 1\n"        // fs6: no mip-seam banding
+        + "mat_forceaniso 2\n"       // fs6: 2x AF
+        + "mat_filterlightmaps 1\n" // fs6: smooth lightmaps
+        + "mat_picmip 0\n"           // fs6: full-res textures
+        + "mat_mipmaptextures 1\n"   // fs6: mipmaps on
+        + "cl_showfps 2\n"            // fs6: FPS counter in corner
+        ).toString();; // fs5: no vr_mainmenu lines - dead convar, sourcevr.so not shipped
     }
 
     static void prepare(Context context) throws NoSuchAlgorithmException, IOException {
